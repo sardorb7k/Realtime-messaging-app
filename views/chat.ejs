@@ -1,0 +1,205 @@
+<div class="chat-header">
+  <div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h4 class="mb-0">
+          <%= room.groupName || room.channelName || room.roomName %>
+        </h4>
+        <small
+          ><%= roomType.charAt(0).toUpperCase() + roomType.slice(1) %></small
+        >
+      </div>
+      <div>
+        <a href="/dashboard" class="btn btn-alpha2 btn-sm">
+          <i class="fas fa-arrow-left"></i> Back
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="connection-status disconnected" id="connectionStatus">
+  Connecting...
+</div>
+
+<div class="chat-container">
+  <div class="messages-container" id="messagesContainer">
+    <!-- Messages -->
+  </div>
+
+  <div class="input-container">
+    <input
+      type="text"
+      class="message-input"
+      id="messageInput"
+      placeholder="Type a message..."
+    />
+    <button class="send-button" id="sendButton">
+      <i class="fas fa-paper-plane"></i>
+    </button>
+  </div>
+</div>
+
+<script>
+  const roomId = "<%= roomId %>";
+  const roomType = "<%= roomType %>";
+  const userId = "<%= user.id %>";
+  const username = "<%= user.username %>";
+  const token = "<%= user.token %>";
+
+  const messagesContainer = document.getElementById("messagesContainer");
+
+  function scrollToBottom() {
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }
+
+  // Call after appending any message:
+  function addMessage(msg) {
+    const el = document.createElement("div");
+    el.className = "message";
+    el.textContent = msg;
+    messagesContainer.appendChild(el);
+    scrollToBottom();
+  }
+
+  // Ensure it scrolls on load too
+  window.addEventListener("load", scrollToBottom);
+
+  // Example usage after adding a message
+  function addMessage(msg) {
+    const el = document.createElement("div");
+    el.textContent = msg;
+    container.appendChild(el);
+    scrollToBottom();
+  }
+
+  let ws = null;
+
+  function connect() {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(protocol + "//" + window.location.host);
+
+    ws.onopen = () => {
+      console.log("WebSocket connected");
+      ws.send(JSON.stringify({ type: "auth", token }));
+    };
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+
+      if (data.type === "auth" && data.success) {
+        document.getElementById("connectionStatus").textContent = "Connected";
+        document.getElementById("connectionStatus").className =
+          "connection-status connected";
+        document.getElementById("messageInput").disabled = false;
+        document.getElementById("sendButton").disabled = false;
+
+        // Load message history
+        ws.send(
+          JSON.stringify({
+            type: "getHistory",
+            roomId,
+            roomType,
+          })
+        );
+      }
+
+      if (data.type === "history") {
+        data.messages.forEach((msg) => {
+          addMessage(msg, msg.sender.id === userId);
+        });
+      }
+
+      if (
+        data.type === "message" &&
+        data.roomId === roomId &&
+        data.roomType === roomType
+      ) {
+        addMessage(data, data.sender.id === userId);
+      }
+
+      if (data.type === "error") {
+        alert("Error: " + data.message);
+      }
+    };
+
+    ws.onclose = () => {
+      console.log("WebSocket disconnected");
+      document.getElementById("connectionStatus").textContent = "Disconnected";
+      document.getElementById("connectionStatus").className =
+        "connection-status disconnected";
+      document.getElementById("messageInput").disabled = true;
+      document.getElementById("sendButton").disabled = true;
+
+      // Reconnect after 3 seconds
+      setTimeout(connect, 3000);
+    };
+
+    ws.onerror = (error) => {
+      console.error("WebSocket error:", error);
+    };
+  }
+
+  function addMessage(msg, isOwn) {
+    const container = document.getElementById("messagesContainer");
+    const messageDiv = document.createElement("div");
+    messageDiv.className = "message" + (isOwn ? " own" : "");
+
+    const avatar = msg.sender.username.charAt(0).toUpperCase();
+    const time = new Date(msg.timestamp).toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+
+    messageDiv.innerHTML = `
+              <div class="message-avatar">${avatar}</div>
+              <div class="message-content">
+                  <div class="message-info">
+                      <span class="message-sender">${
+                        isOwn ? "You" : msg.sender.username
+                      }</span>
+                      <span class="message-time">${time}</span>
+                  </div>
+                  <div class="message-bubble">${escapeHtml(msg.text)}</div>
+              </div>
+          `;
+
+    container.appendChild(messageDiv);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function sendMessage() {
+    const input = document.getElementById("messageInput");
+    const text = input.value.trim();
+
+    if (!text || !ws || ws.readyState !== WebSocket.OPEN) return;
+
+    ws.send(
+      JSON.stringify({
+        type: "message",
+        roomId,
+        roomType,
+        text,
+      })
+    );
+
+    input.value = "";
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  document.getElementById("sendButton").addEventListener("click", sendMessage);
+
+  document.getElementById("messageInput").addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      sendMessage();
+    }
+  });
+
+  // Connect on page load
+  connect();
+</script>

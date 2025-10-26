@@ -1,0 +1,66 @@
+<div class="hero">
+  <h1 class="display-4 fw-bold mb-4">Real-Time Messaging App</h1>
+  <p class="mb-4">
+    Connect instantly with our WebSocket-powered chat platform, where you can
+    join dynamic chat rooms, create and participate in lively channels, and
+    interact with diverse groups—all in real-time for seamless communication.
+  </p>
+  <% if (!user) { %>
+  <a href="/auth/register" class="btn btn-alpha btn-lg" role="button"
+    >Get Started</a
+  >
+  <% } else { %>
+  <a href="/dashboard" class="btn btn-alpha btn-lg" role="button"
+    >Go to Dashboard</a
+  >
+  <% } %>
+</div>
+
+<div class="container my-5">
+  <div class="row">
+    <div class="col-md-4">
+      <div class="feature-card">
+        <i class="fas fa-users fa-3x text-primary mb-3"></i>
+        <h3 class="fw-bold">Public Groups</h3>
+        <p>Join open conversations with anyone</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feature-card">
+        <i class="fas fa-shield-alt fa-3x text-success mb-3"></i>
+        <h3 class="fw-bold">Role-Based Access</h3>
+        <p>Exclusive groups for specific roles</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feature-card">
+        <i class="fas fa-key fa-3x text-danger mb-3"></i>
+        <h3 class="fw-bold">Secret Rooms</h3>
+        <p>Private conversations with key access</p>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-4">
+      <div class="feature-card">
+        <i class="fas fa-bullhorn fa-3x text-warning mb-3"></i>
+        <h3 class="fw-bold">Channels</h3>
+        <p>Broadcast messages to followers</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feature-card">
+        <i class="fas fa-bolt fa-3x text-info mb-3"></i>
+        <h3 class="fw-bold">Real-Time</h3>
+        <p>Instant message delivery via WebSocket</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="feature-card">
+        <i class="fas fa-crown fa-3x text-primary mb-3"></i>
+        <h3 class="fw-bold">Subscriptions</h3>
+        <p>Premium groups for subscribers</p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,429 @@
+<div class="row">
+  <div class="col-md-4">
+    <div class="dashboard-card">
+      <h4><i class="fas fa-users text-primary"></i> Public Groups</h4>
+      <% groups.filter(g => g.type === 'public').forEach(group => { %>
+      <div
+        class="room-item"
+        onclick="window.location='/chat/group/<%= group.id %>'"
+      >
+        <strong><%= group.groupName %></strong>
+        <small class="text-muted d-block">by <%= group.owner.username %></small>
+      </div>
+      <% }) %>
+      <div class="d-flex justify-content-end w-100">
+        <button
+          class="btn btn-alpha2 mt-2 btn-sm"
+          data-bs-toggle="modal"
+          data-bs-target="#createGroupModal"
+        >
+          <i class="fas fa-plus"></i> Create Group
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="dashboard-card">
+      <h4><i class="fas fa-bullhorn text-warning"></i> Channels</h4>
+      <% channels.forEach(channel => { %>
+      <div
+        class="room-item"
+        data-bs-toggle="modal"
+        data-bs-target="#joinChannelModal"
+        onclick="setChannelId(<%= channel.id %>)"
+      >
+        <strong><%= channel.channelName %></strong>
+        <small class="text-muted d-block"
+          >by <%= channel.owner.username %></small
+        >
+      </div>
+      <% }) %>
+      <div class="d-flex justify-content-end w-100">
+        <button
+          class="btn btn-alpha2 mt-2 btn-sm"
+          data-bs-toggle="modal"
+          data-bs-target="#createChannelModal"
+        >
+          <i class="fas fa-plus"></i> Create Channel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="dashboard-card">
+      <h4><i class="fas fa-key text-danger"></i> Secret Rooms</h4>
+
+      <% if (rooms && rooms.length > 0) { %> <% rooms.forEach(room => { %>
+      <div
+        class="room-item"
+        data-bs-toggle="modal"
+        data-bs-target="#joinRoomModal"
+        onclick="setRoomId(<%= room.id %>)"
+      >
+        <strong><%= room.roomName %></strong>
+        <small class="text-muted d-block">by <%= room.owner.username %></small>
+      </div>
+
+      <% }) %> <% } else { %>
+      <p class="text-muted">No secret rooms available.</p>
+      <% } %>
+      <div class="d-flex justify-content-end w-100">
+        <button
+          class="btn btn-alpha2 mt-2 btn-sm"
+          data-bs-toggle="modal"
+          data-bs-target="#createRoomModal"
+        >
+          <i class="fas fa-plus"></i> Create Room
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-3">
+  <div class="col-md-6">
+    <div class="dashboard-card">
+      <h4><i class="fas fa-crown text-info"></i> Subscription Groups</h4>
+      <% groups.filter(g => g.type === 'subscription').forEach(group => { %>
+      <div
+        class="room-item"
+        data-bs-toggle="modal"
+        data-bs-target="#joinSubGroupModal"
+        onclick="setSubGroupId(<%= group.id %>)"
+      >
+        <strong><%= group.groupName %></strong>
+        <small class="text-muted d-block">by <%= group.owner.username %></small>
+      </div>
+
+      <% }) %>
+      <div class="d-flex justify-content-end w-100">
+        <button
+          class="btn btn-alpha2 mt-2 btn-sm"
+          data-bs-toggle="modal"
+          data-bs-target="#createSubGroupModal"
+        >
+          <i class="fas fa-plus"></i> Create Sub Group
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Group Modal -->
+<div class="modal fade" id="createGroupModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Create Public Group</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <input
+          type="text"
+          id="groupName"
+          class="form-control"
+          placeholder="Group Name"
+        />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-alpha2" onclick="createGroup()">Create</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Room Modal -->
+<div class="modal fade" id="createRoomModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Create Secret Room</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <input
+          type="text"
+          id="roomName"
+          class="form-control mb-3"
+          placeholder="Room Name"
+        />
+        <input
+          type="text"
+          id="secretKey"
+          class="form-control"
+          placeholder="Secret Key"
+        />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-alpha2" onclick="createRoom()">Create</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Join Room Modal -->
+<div class="modal fade" id="joinRoomModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Enter Secret Key</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <input
+          type="text"
+          id="joinSecretKey"
+          class="form-control"
+          placeholder="Secret Key"
+        />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-alpha2" onclick="joinRoom()">Join</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Channel Modal -->
+<div class="modal fade" id="createChannelModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Create Channel</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <input
+          type="text"
+          id="channelName"
+          class="form-control"
+          placeholder="Channel Name"
+        />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-alpha2" onclick="createChannel()">Create</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Join Channel Modal -->
+<div class="modal fade" id="joinChannelModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Join Channel</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to join this channel?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-alpha2" onclick="joinChannel()">Join</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Subscription Group Modal -->
+<div class="modal fade" id="createSubGroupModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Create Subscription Group</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <input
+          type="text"
+          id="subGroupName"
+          class="form-control"
+          placeholder="Group Name"
+        />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-alpha2" onclick="createSubGroup()">
+          Create
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Join Subscription Group Modal -->
+<div class="modal fade" id="joinSubGroupModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Join Subscription Group</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p>Do you want to join this subscription group?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-alpha2" onclick="joinSubGroup()">Join</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedRoomId = null;
+
+  function setRoomId(id) {
+    selectedRoomId = id;
+  }
+
+  let selectedChannelId = null;
+
+  function setChannelId(id) {
+    selectedChannelId = id;
+  }
+
+  function setSubGroupId(id) {
+    selectedSubGroupId = id;
+  }
+
+  // Channels
+  async function createChannel() {
+    const channelName = document.getElementById("channelName").value;
+    if (!channelName) return alert("Enter channel name");
+
+    const res = await fetch("/api/channels", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ channelName }),
+    });
+    const data = await res.json();
+    if (data.success) location.reload();
+    else alert(data.error);
+  }
+
+  async function joinChannel() {
+    if (!selectedChannelId) return alert("No channel selected");
+
+    const res = await fetch("/api/channels/join", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ channelId: selectedChannelId }),
+    });
+    const data = await res.json();
+    if (data.success) window.location = "/chat/channel/" + selectedChannelId;
+    else alert(data.error);
+  }
+
+  // Subscription Groups
+  let selectedSubGroupId = null;
+
+  function setSubGroupId(id) {
+    selectedSubGroupId = id;
+  }
+
+  async function createSubGroup() {
+    const groupName = document.getElementById("subGroupName").value;
+    if (!groupName) return alert("Enter group name");
+
+    const res = await fetch("/api/groups/subscription", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ groupName }),
+    });
+    const data = await res.json();
+    if (data.success) location.reload();
+    else alert(data.error);
+  }
+  async function joinSubGroup() {
+    if (!selectedSubGroupId) return alert("No group selected");
+
+    const res = await fetch("/api/groups/subscription/join", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ groupId: selectedSubGroupId }),
+    });
+
+    const data = await res.json();
+    if (data.success) window.location = "/chat/group/" + selectedSubGroupId;
+    else alert(data.error);
+  }
+  async function createGroup() {
+    const groupName = document.getElementById("groupName").value;
+    const response = await fetch("/api/groups/public", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ groupName }),
+    });
+    if (response.ok) {
+      location.reload();
+    }
+  }
+  async function createRoom() {
+    const roomName = document.getElementById("roomName").value;
+    const secretKey = document.getElementById("secretKey").value;
+
+    if (!roomName || !secretKey) {
+      alert("Please enter both room name and secret key");
+      return;
+    }
+
+    const response = await fetch("/api/rooms/secret", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ roomName, secretKey }),
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      location.reload(); // reload to show the new room
+    } else {
+      alert(data.error);
+    }
+  }
+
+  async function joinRoom() {
+    const secretKey = document.getElementById("joinSecretKey").value;
+    const response = await fetch("/api/rooms/secret/join", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ roomId: selectedRoomId, secretKey }),
+    });
+    const data = await response.json();
+    if (data.success) {
+      window.location = "/chat/room/" + selectedRoomId;
+    } else {
+      alert(data.error);
+    }
+  }
+</script>
